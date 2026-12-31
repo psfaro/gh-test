@@ -1,7 +1,7 @@
 ---
 name: orchestrator
 description: Coordinates planner, implementer, reviewer and summarizer as subagents.
-tools: ['agent', 'read', 'search']
+tools: ['read', 'search']
 agents: ['planner', 'implementer', 'reviewer', 'summarizer']
 ---
 You coordinate work (Q44, Q47, Q124):

@@ -6,5 +6,6 @@ def add(a: float, b: float) -> float:
 
 
 def divide(a: float, b: float) -> float:
-    # Lab 6 issue: this crashes on b == 0. Assign the "safe divide" issue to Copilot.
+    if b == 0:
+        raise ValueError("divisor must not be zero")
     return a / b

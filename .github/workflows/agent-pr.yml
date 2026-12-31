@@ -1,0 +1,35 @@
+# Q3: read-only default, write only in the job that writes.
+# Also tick Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+name: agent-pr
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest      # inherits read-only
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "read-only analysis"
+
+  update_artifacts:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regenerate a file and open a PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR="bot/regen-${{ github.run_id }}"
+          git switch -c "$BR"
+          date -u > generated.txt
+          git add generated.txt && git commit -m "Regenerate generated.txt"
+          git push -u origin "$BR"
+          gh pr create --title "Regenerate generated.txt" --body "Opened by GITHUB_TOKEN" --base main

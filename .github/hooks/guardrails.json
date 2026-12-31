@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "bash scripts/hooks/pre-tool-guard.sh",
+        "powershell": "pwsh -NoProfile -File scripts/hooks/pre-tool-guard.ps1",
+        "timeoutSec": 15
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "bash scripts/hooks/log-tool.sh success",
+        "powershell": "pwsh -NoProfile -File scripts/hooks/log-tool.ps1 success",
+        "timeoutSec": 15
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "type": "command",
+        "bash": "bash scripts/hooks/log-tool.sh failure",
+        "powershell": "pwsh -NoProfile -File scripts/hooks/log-tool.ps1 failure",
+        "timeoutSec": 15
+      }
+    ],
+    "errorOccurred": [
+      {
+        "type": "command",
+        "bash": "bash scripts/hooks/log-tool.sh error",
+        "powershell": "pwsh -NoProfile -File scripts/hooks/log-tool.ps1 error",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}

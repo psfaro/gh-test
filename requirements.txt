@@ -1,0 +1,2 @@
+# Cache key input for cache-vs-artifact.yml. Change this line to force a cache miss.
+# version 1

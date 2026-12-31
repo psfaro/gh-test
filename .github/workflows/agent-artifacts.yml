@@ -1,0 +1,31 @@
+# Q4, Q98, Q102: durable, downloadable outputs with retention.
+name: agent-artifacts
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  agent-run:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo '{"steps":["plan","edit","test"]}' > trace.json
+          printf '# Plan\n1. Fix divide\n2. Add test\n' > plan.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-trace
+          path: |
+            trace.json
+            plan.md
+          retention-days: 30
+
+  review:
+    needs: agent-run
+    runs-on: ubuntu-latest
+    environment: production     # pauses for human approval
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: agent-trace }
+      - run: cat plan.md

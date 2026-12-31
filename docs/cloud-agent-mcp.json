@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "github-local": {
+      "type": "local",
+      "command": "docker",
+      "args": ["run", "-i", "--rm",
+               "-e", "GITHUB_PERSONAL_ACCESS_TOKEN",
+               "-e", "GITHUB_READ_ONLY",
+               "ghcr.io/github/github-mcp-server"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "$COPILOT_MCP_GITHUB_PAT",
+        "GITHUB_READ_ONLY": "1"
+      },
+      "tools": ["list_issues", "get_issue"]
+    },
+    "github-remote-readonly": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/readonly",
+      "headers": {
+        "Authorization": "Bearer $COPILOT_MCP_GITHUB_PAT"
+      },
+      "tools": ["*"]
+    }
+  }
+}

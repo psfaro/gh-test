@@ -1,0 +1,43 @@
+# Cache vs artifact (quiz F4, F7, D2, D3).
+#   cache    = storeroom kept for NEXT runs (dependencies)
+#   artifact = parcel passed between jobs in THIS run (reports, logs, state)
+name: cache-vs-artifact
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore dependency cache (across runs)
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: .deps
+          key: deps-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+      - name: "Slow download (only on cache miss)"
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: |
+          echo "Cache MISS - downloading dependencies (simulated 20 s)"
+          sleep 20
+          mkdir -p .deps && date -u > .deps/downloaded-at.txt
+      - name: Show where the dependencies came from
+        run: |
+          echo "cache-hit = ${{ steps.deps.outputs.cache-hit }}"
+          cat .deps/downloaded-at.txt
+      - name: Produce a report for a later job
+        run: echo '{"lint":"ok"}' > report.json
+      - uses: actions/upload-artifact@v4
+        with: { name: report, path: report.json }
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: report }
+      - run: cat report.json

@@ -1,0 +1,28 @@
+# Q10: save agent session logs as an artifact you can trace to ONE run and ONE commit.
+name: agent-session-logs
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulate an agent session
+        run: |
+          mkdir -p .agent/session
+          echo "run_id=${{ github.run_id }} sha=${{ github.sha }}" > .agent/session/session.log
+          echo "step 1: read issue" >> .agent/session/session.log
+          echo "step 2: edit app/calculator.py" >> .agent/session/session.log
+          exit 1   # the agent "fails" - logs must still be saved
+      - name: Save session logs (even on failure)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          # run_id = which execution, sha = which code state  (Q10)
+          name: agent-session-${{ github.run_id }}-${{ github.sha }}
+          path: .agent/session/
+          retention-days: 30

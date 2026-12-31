@@ -1,0 +1,23 @@
+# Q164: roll back an agent profile by reverting ONE commit and re-running with that SHA.
+name: rollout-agent-profile
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Exact commit SHA (or branch/tag) to deploy"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-profile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}             # the exact commit, not github.sha
+      - name: Validate the profile exists at that commit
+        run: test -f .github/agents/rollout-bot.md
+      - name: Apply the profile from that commit
+        run: bash ./scripts/deploy-agent-profile.sh .github/agents/rollout-bot.md

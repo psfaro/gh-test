@@ -1,0 +1,52 @@
+# Q165 (step output -> job output -> needs), Q166 (artifact between jobs),
+# Q167 (risk gate), Litware Q4/Q8 (separate plan and execute jobs).
+name: agent-plan-apply
+on:
+  workflow_dispatch:
+    inputs:
+      risk:
+        description: "Risk the planner should report"
+        type: choice
+        options: [low, medium, high]
+        default: low
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      # Map the STEP output to a JOB output so other jobs can read it.
+      risk: ${{ steps.p.outputs.risk }}
+    steps:
+      - id: p
+        run: |
+          echo '{"risk":"${{ inputs.risk }}","steps":["edit divide","add test"]}' > plan.json
+          RISK=$(jq -r .risk plan.json)
+          echo "risk=$RISK" >> "$GITHUB_OUTPUT"
+      - name: Same job -> use the steps context
+        run: echo "Inside plan, steps.p.outputs.risk = ${{ steps.p.outputs.risk }}"
+      - uses: actions/upload-artifact@v4          # Q166: files between jobs in THIS run
+        with: { name: plan, path: plan.json }
+
+  apply:                                          # medium or high -> human approval
+    needs: plan
+    if: ${{ needs.plan.outputs.risk != 'low' }}
+    environment: approval-required                # add Required reviewers to this environment
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: plan }
+      - run: |
+          echo "Other job -> use the needs context: ${{ needs.plan.outputs.risk }}"
+          cat plan.json
+
+  apply_auto:                                     # low -> runs without approval
+    needs: plan
+    if: ${{ needs.plan.outputs.risk == 'low' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: plan }
+      - run: echo "Auto-applying low-risk plan" && cat plan.json

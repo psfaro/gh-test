@@ -1,0 +1,20 @@
+{
+  // Q35 / Q70: workspace-scoped remote GitHub MCP server authenticated with a PAT.
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "github_mcp_pat",
+      "description": "GitHub personal access token for the GitHub MCP server",
+      "password": true
+    }
+  ],
+  "servers": {
+    "github-remote": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${input:github_mcp_pat}"
+      }
+    }
+  }
+}

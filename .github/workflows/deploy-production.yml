@@ -1,0 +1,23 @@
+# Q9 + Q11 + Q145: one production deploy at a time, newest cancels older,
+# and a human approval gate through the "production" environment.
+name: deploy-production
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production     # add Required reviewers + a secret to this environment
+    steps:
+      - name: Deploy
+        env:
+          HAS_SECRET: ${{ secrets.PROD_API_KEY != '' }}
+        run: echo "Deploying. Production secret available = $HAS_SECRET"
+      - run: sleep 60

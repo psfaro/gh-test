@@ -1,0 +1,27 @@
+# Q39, Q163 and quiz Q2/R1: steps here run BEFORE the agent starts and before its firewall applies.
+# Three rules: file path .github/workflows/copilot-setup-steps.yml, file on the DEFAULT branch,
+# job named exactly copilot-setup-steps.
+name: "Copilot Setup Steps"
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    environment: copilot      # Q163: secrets for setup steps live here (or as Agents secrets)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the private registry token (Q163) without printing it
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then echo "NPM_TOKEN is available"; else echo "NPM_TOKEN is NOT set"; fi

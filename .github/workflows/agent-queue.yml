@@ -1,0 +1,16 @@
+# Q170: job-level concurrency WITHOUT cancel-in-progress.
+# At most one running + one pending per branch; a newer pending run replaces the older pending one.
+name: agent-queue
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ci-${{ github.ref }}
+    steps:
+      - run: echo "Run ${{ github.run_number }} started" && sleep 120

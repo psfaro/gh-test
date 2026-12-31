@@ -1,0 +1,19 @@
+# Q169: run the agent job only for pull requests; name and runner come from the vars context.
+# Create repository (or organization) variables JOB_NAME and RUNNER (e.g. ubuntu-latest).
+# Note: env is NOT available in jobs.<id>.if, name or runs-on.
+name: agent-pr-summary
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  agent:
+    name: ${{ vars.JOB_NAME || 'agent-summary' }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    if: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - run: echo "Triggered by ${{ github.event_name }} - would comment on PR #${{ github.event.pull_request.number }}"

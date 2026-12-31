@@ -1,0 +1,30 @@
+# Q151: make this a REQUIRED status check on main to actually block merges.
+name: human-review-gate
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  require-human-approval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const author = pr.user.login;
+            core.info(`PR author: ${author} (type ${pr.user.type})`);
+            // The coding agent's PRs show the author as "Copilot" (a Bot account).
+            const isAgent = pr.user.type === 'Bot' && /copilot/i.test(author);
+            if (!isAgent) { core.info('Not an agent PR - nothing to enforce.'); return; }
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner: context.repo.owner, repo: context.repo.repo, pull_number: pr.number });
+            const humanApproved = reviews.some(r =>
+              r.state === 'APPROVED' && r.user.type === 'User' && !/copilot/i.test(r.user.login));
+            if (!humanApproved) core.setFailed('Agent-authored PR needs an approval from a human reviewer.');

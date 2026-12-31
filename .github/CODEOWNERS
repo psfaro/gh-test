@@ -1,4 +1,4 @@
 # Q31 / Q151: changes to workflows and infra need a designated reviewer.
 # Replace YOUR-GITHUB-USERNAME with your login (or a team such as @org/platform).
 /.github/workflows/  @psfaro    
-/infra/              @psfaro 
+/infra/              @psfaro  
